@@ -1,0 +1,29 @@
+/* Admin side only (loaded after style.css) */
+.navbar.admin { background: #343a40; }
+.navbar.admin li a:hover, .navbar.admin li a.active { background: var(--primary); }
+.navbar.admin .brand::after { content: ' Admin'; font-weight: 400; color: #ffa94d; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.stat {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 20px; border-left: 6px solid var(--primary);
+  transition: transform 0.3s;
+}
+.stat:hover { transform: translateY(-4px); }
+.stat .value { font-size: 2.2rem; font-weight: 700; color: var(--primary-dark); }
+.stat .label { color: var(--muted); }
+
+.admin-form { max-width: 760px; margin-bottom: 28px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.toolbar select { width: auto; }
+
+/* ingredient picker (many-to-many) */
+.ing-picker { border: 1px solid #cfc3b0; border-radius: 8px; padding: 10px; background: #fff; max-height: 280px; overflow-y: auto; }
+.ing-row { display: grid; grid-template-columns: 24px 1fr 140px; gap: 10px; align-items: center; padding: 4px 0; }
+.ing-row input[type="checkbox"] { width: 18px; height: 18px; }
+.ing-row input[type="text"] { padding: 5px 8px; }
+.add-inline { display: flex; gap: 8px; margin-top: 8px; }
+
+.unread td { font-weight: 700; background: #fff3dd; }
+.msg-text { max-width: 420px; }
