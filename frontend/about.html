@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | Recipe Sharing</title>
+  <link rel="icon" href="../images/favicon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">Recipe Sharing</a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="recipes.html">Recipes</a></li>
+          <li><a href="rate.html">Rate a Recipe</a></li>
+          <li><a href="my-reviews.html">My Reviews</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>About Recipe Sharing</h1>
+      <p>A place to discover recipes, share your cooking experience, and connect with food lovers.</p>
+    </section>
+
+    <section class="about-content">
+      <h2>Our Community</h2>
+      <p>
+        Recipe Sharing helps people discover delicious recipes and share
+        their opinions through ratings and reviews.
+      </p>
+    </section>
+
+    <section class="stats-section">
+      <h2>Our Statistics</h2>
+      <div id="stats" class="stats-grid">
+        <p>Loading statistics...</p>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <h2>Contact Us</h2>
+      <div id="message" class="hidden"></div>
+
+      <form id="contact-form">
+        <div class="field">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" name="name" required>
+          <small class="error-text"></small>
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required>
+          <small class="error-text"></small>
+        </div>
+
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" name="subject" required>
+          <small class="error-text"></small>
+        </div>
+
+        <div class="field">
+          <label for="content">Message</label>
+          <textarea id="content" name="content" rows="5" required></textarea>
+          <small class="error-text"></small>
+        </div>
+
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/about.js"></script>
+</body>
+</html>

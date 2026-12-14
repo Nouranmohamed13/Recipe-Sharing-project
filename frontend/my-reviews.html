@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reviews | Recipe Sharing</title>
+  <link rel="icon" href="../images/favicon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">Recipe Sharing</a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="recipes.html">Recipes</a></li>
+          <li><a href="rate.html">Rate a Recipe</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>My Reviews</h1>
+      <p>View and manage the reviews you have submitted.</p>
+    </section>
+
+    <section class="form-card">
+      <div id="message" class="hidden"></div>
+
+      <div class="field">
+        <label for="email">Enter your email to find your reviews</label>
+        <input type="email" id="email" placeholder="your@email.com">
+      </div>
+
+      <button type="button" class="btn" id="search-btn">Find Reviews</button>
+    </section>
+
+    <section class="reviews-section">
+      <h2>Your Reviews</h2>
+      <div id="reviews" class="reviews-list">
+        <p>Enter your email to see your reviews.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/my-reviews.js"></script>
+</body>
+</html>
