@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Recipe Sharing - browse, rate and review recipes">
+  <title>Recipes | Recipe Sharing</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="inner">
+      <a class="brand" href="index.html">🍲 Recipe Sharing</a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="recipes.html">Recipes</a></li>
+          <li><a href="rate.html">Rate a recipe</a></li>
+          <li><a href="my-reviews.html">My reviews</a></li>
+          <li><a href="about.html">About &amp; Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>All recipes</h1>
+    <div class="filters">
+      <div class="field"><label for="q">Search</label><input type="text" id="q" placeholder="Search while typing..."></div>
+      <div class="field"><label for="category">Category</label><select id="category"><option value="">All categories</option></select></div>
+      <div class="field"><label for="max_time">Cooking time</label>
+        <select id="max_time">
+          <option value="">Any time</option>
+          <option value="20">Up to 20 minutes</option>
+          <option value="30">Up to 30 minutes</option>
+          <option value="45">Up to 45 minutes</option>
+          <option value="60">Up to 60 minutes</option>
+        </select>
+      </div>
+      <div class="field"><label for="min_rating">Rating</label>
+        <select id="min_rating">
+          <option value="">Any rating</option>
+          <option value="4.5">4.5 ★ and above</option>
+          <option value="4">4 ★ and above</option>
+          <option value="3">3 ★ and above</option>
+        </select>
+      </div>
+    </div>
+    <div id="message" class="hidden"></div>
+    <p id="count" class="meta"></p>
+    <div id="recipes" class="cards"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 Recipe Sharing · MMD 302 Web Design Course Project</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/recipes.js"></script>
+</body>
+</html>
