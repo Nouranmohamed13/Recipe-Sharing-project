@@ -106,10 +106,23 @@ async function categoryExists(id) {
   return r.length > 0;
 }
 
+async function missingIngredient(ingredients) {
+  if (!ingredients.length) return null;
+  const ids = ingredients.map(i => i.ingredient_id);
+  const [rows] = await db.query('SELECT id FROM ingredients WHERE id IN (?)', [ids]);
+  const existingIds = new Set(rows.map(r => String(r.id)));
+  const missingId = ids.find(id => !existingIds.has(String(id)));
+  return missingId === undefined ? null : missingId;
+}
+
 app.post('/recipes', wrap(async (req, res) => {
   const b = req.body || {};
   const err = checkRecipe(b);
   if (err) return bad(res, err);
+  if (b.ingredients) {
+    const missingId = await missingIngredient(b.ingredients);
+    if (missingId !== null) return bad(res, `Ingredient ${missingId} does not exist`);
+  }
   if (!(await categoryExists(b.category_id))) return bad(res, 'Category does not exist');
   const conn = await db.getConnection();
   try {
@@ -132,6 +145,10 @@ app.put('/recipes/:id', wrap(async (req, res) => {
   const b = req.body || {};
   const err = checkRecipe(b);
   if (err) return bad(res, err);
+  if (b.ingredients) {
+    const missingId = await missingIngredient(b.ingredients);
+    if (missingId !== null) return bad(res, `Ingredient ${missingId} does not exist`);
+  }
   if (!(await categoryExists(b.category_id))) return bad(res, 'Category does not exist');
   const [exists] = await db.query('SELECT id FROM recipes WHERE id = ?', [req.params.id]);
   if (!exists.length) return notFound(res, 'Recipe');
