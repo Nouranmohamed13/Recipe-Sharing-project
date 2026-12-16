@@ -75,7 +75,106 @@ app.get('/recipes/:id/ingredients', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// ===== ATEF: checkRecipe + POST/PUT/DELETE recipes (original lines 78-174) =====
+// validates a recipe body, returns an error text or null
+function checkRecipe(b) {
+  if (!clean(b.title)) return 'Title is required';
+  if (String(b.title).length > 150) return 'Title is too long (max 150 characters)';
+  if (!isId(b.category_id)) return 'Category is required';
+  if (!isId(b.time_minutes) || Number(b.time_minutes) < 1) return 'Cooking time must be a number of minutes (1 or more)';
+  if (!isId(b.servings) || Number(b.servings) < 1) return 'Servings must be a number (1 or more)';
+  if (b.ingredients !== undefined) {
+    if (!Array.isArray(b.ingredients)) return 'Ingredients must be a list';
+    for (const i of b.ingredients) {
+      if (!isId(i.ingredient_id)) return 'Each ingredient needs an ingredient_id';
+      if (!clean(i.amount)) return 'Each selected ingredient needs an amount';
+    }
+  }
+  return null;
+}
+
+// saves the many-to-many rows of a recipe (replaces the old ones)
+async function saveIngredients(conn, recipeId, list) {
+  await conn.query('DELETE FROM recipe_ingredients WHERE recipe_id = ?', [recipeId]);
+  for (const i of list) {
+    await conn.query('INSERT INTO recipe_ingredients (recipe_id, ingredient_id, amount) VALUES (?, ?, ?)',
+      [recipeId, i.ingredient_id, clean(i.amount)]);
+  }
+}
+
+async function categoryExists(id) {
+  const [r] = await db.query('SELECT id FROM categories WHERE id = ?', [id]);
+  return r.length > 0;
+}
+
+async function missingIngredient(ingredients) {
+  if (!ingredients.length) return null;
+  const ids = ingredients.map(i => i.ingredient_id);
+  const [rows] = await db.query('SELECT id FROM ingredients WHERE id IN (?)', [ids]);
+  const existingIds = new Set(rows.map(r => String(r.id)));
+  const missingId = ids.find(id => !existingIds.has(String(id)));
+  return missingId === undefined ? null : missingId;
+}
+
+app.post('/recipes', wrap(async (req, res) => {
+  const b = req.body || {};
+  const err = checkRecipe(b);
+  if (err) return bad(res, err);
+  if (b.ingredients) {
+    const missingId = await missingIngredient(b.ingredients);
+    if (missingId !== null) return bad(res, `Ingredient ${missingId} does not exist`);
+  }
+  if (!(await categoryExists(b.category_id))) return bad(res, 'Category does not exist');
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [r] = await conn.query(
+      'INSERT INTO recipes (category_id, title, time_minutes, servings, image_url) VALUES (?, ?, ?, ?, ?)',
+      [b.category_id, clean(b.title), b.time_minutes, b.servings, clean(b.image_url) || 'images/placeholder.svg']);
+    if (b.ingredients) await saveIngredients(conn, r.insertId, b.ingredients);
+    await conn.commit();
+    res.status(201).json({ id: r.insertId, message: 'Recipe added' });
+  } catch (e) {
+    await conn.rollback();
+    throw e;
+  } finally {
+    conn.release();
+  }
+}));
+
+app.put('/recipes/:id', wrap(async (req, res) => {
+  const b = req.body || {};
+  const err = checkRecipe(b);
+  if (err) return bad(res, err);
+  if (b.ingredients) {
+    const missingId = await missingIngredient(b.ingredients);
+    if (missingId !== null) return bad(res, `Ingredient ${missingId} does not exist`);
+  }
+  if (!(await categoryExists(b.category_id))) return bad(res, 'Category does not exist');
+  const [exists] = await db.query('SELECT id FROM recipes WHERE id = ?', [req.params.id]);
+  if (!exists.length) return notFound(res, 'Recipe');
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query(
+      'UPDATE recipes SET category_id = ?, title = ?, time_minutes = ?, servings = ?, image_url = ? WHERE id = ?',
+      [b.category_id, clean(b.title), b.time_minutes, b.servings, clean(b.image_url) || 'images/placeholder.svg', req.params.id]);
+    if (b.ingredients) await saveIngredients(conn, req.params.id, b.ingredients);
+    await conn.commit();
+    res.json({ id: Number(req.params.id), message: 'Recipe updated' });
+  } catch (e) {
+    await conn.rollback();
+    throw e;
+  } finally {
+    conn.release();
+  }
+}));
+
+app.delete('/recipes/:id', wrap(async (req, res) => {
+  // reviews and recipe_ingredients are deleted automatically (ON DELETE CASCADE)
+  const [r] = await db.query('DELETE FROM recipes WHERE id = ?', [req.params.id]);
+  if (!r.affectedRows) return notFound(res, 'Recipe');
+  res.json({ message: 'Recipe deleted' });
+}));
 
 // ---------- Ingredients (list used by the admin "add ingredients" feature) ----------
 app.get('/ingredients', wrap(async (req, res) => {
@@ -94,7 +193,25 @@ app.post('/ingredients', wrap(async (req, res) => {
 
 // ===== DEMIANA: reviews, categories, messages (original lines 190-314) =====
 
-// ===== ATEF: stats (original lines 315-334) =====
+// ---------- Statistics (COUNT, SUM, AVG in SQL) ----------
+app.get('/stats', wrap(async (req, res) => {
+  const [[s]] = await db.query(
+    `SELECT
+       (SELECT COUNT(*) FROM recipes) AS recipes,
+       (SELECT COUNT(*) FROM categories) AS categories,
+       (SELECT COUNT(*) FROM reviews) AS reviews,
+       (SELECT COALESCE(SUM(status = 'visible'), 0) FROM reviews) AS visible_reviews,
+       (SELECT COALESCE(ROUND(AVG(rating), 1), 0) FROM reviews) AS average_rating,
+       (SELECT COALESCE(SUM(is_read = 0), 0) FROM messages) AS unread_messages`);
+  res.json({
+    recipes: Number(s.recipes),
+    categories: Number(s.categories),
+    reviews: Number(s.reviews),
+    visible_reviews: Number(s.visible_reviews),
+    average_rating: Number(s.average_rating),
+    unread_messages: Number(s.unread_messages)
+  });
+}));
 
 // ---------- Unknown routes ----------
 app.use((req, res) => {
